@@ -1,7 +1,26 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+import personService from './services/Persons'
 
-const Persons = ({ persons }) => {
+const RemovePersonButton = ({ person, setPersons }) => {
+  return (
+    <button onClick={() => {
+      if (window.confirm(`Delete ${person.name}?`)) {
+        personService.remove(person.id)
+          .then(() => {
+            // Remove the deleted person from the state
+            setPersons(prevPersons => prevPersons.filter(p => p.id !== person.id));
+          })
+          .catch(error => {
+            console.error('Error deleting person:', error);
+            alert(`Failed to delete ${person.name}. Please try again.`);
+          });
+      }
+    }}>delete</button>
+  );
+};
+
+const Persons = ({ persons, setPersons }) => {
   if (persons.length === 0) {
     return <p>No results found</p>;
   }
@@ -9,9 +28,11 @@ const Persons = ({ persons }) => {
   return (
     <ul>
       {persons.map(person =>
-        <li key={person.id}>
-          {person.name} {person.number}
-        </li>
+        <div key={person.id}>
+          <li>
+            {person.name} {person.number} <RemovePersonButton person={person} setPersons={setPersons}/>
+          </li>
+        </div>
       )}
     </ul>
   );
@@ -44,13 +65,44 @@ const PersonForm = ({persons, newName, newNumber, setPersons, setNewName, setNew
       id: persons.length + 1
     }
 
+    if (persons.some(person => person.name === newName && person.number !== newNumber)) {
+      if (window.confirm(`${newName} is already added to phonebook, replace the old number with a new one?`)) {
+        const personToUpdate = persons.find(person => person.name === newName);
+        personService.update(personToUpdate.id, nameObject)
+          .then(updatedPerson => {
+            setPersons(persons.map(person => person.id !== personToUpdate.id ? person : updatedPerson));
+            setNewName('');
+            setNewNumber('');
+            
+            console.log(`Updated ${newName}'s number to ${newNumber}`);
+            
+          })
+          .catch(error => {
+            console.error('Error updating person:', error);
+            alert(`Failed to update ${newName}. Please try again.`);
+          });
+      }
+
+      return;
+    }
+
+
     if (persons.some(person => person.name === newName)) {
       alert(`${newName} is already added to phonebook`);
       return;
     }
-    setPersons(persons.concat(nameObject));
-    setNewName('');
-    setNewNumber('');
+
+    personService.create(nameObject)
+      .then(data => {
+        setPersons(persons.concat(data));
+        setNewName('');
+        setNewNumber('');
+      })
+      .catch(error => {
+        console.error('Error adding person:', error);
+        alert(`Failed to add ${newName}. Please try again.`);
+      });
+
     //console.log(persons);
   }
 
@@ -89,11 +141,10 @@ const App = () => {
   ]*/); 
 
   useEffect(() => {
-    axios
-    .get('http://localhost:3001/persons')
-    .then(response => {
+    personService.getAll()
+    .then(data => {
       console.log('promise fulfilled');
-      setPersons(response.data);
+      setPersons(data);
     })
   }, [])
 
@@ -115,7 +166,7 @@ const App = () => {
       <PersonForm persons={persons} newName={newName} newNumber={newNumber} setPersons={setPersons} setNewName={setNewName} setNewNumber={setNewNumber}/>
 
       <h2>Numbers</h2>
-      <Persons persons={personsToShow}/>
+      <Persons persons={personsToShow} setPersons={setPersons}/>
     </div>
   )
 }

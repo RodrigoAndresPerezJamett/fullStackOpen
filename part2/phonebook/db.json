@@ -1,24 +1,30 @@
 {
-  "persons":[
-    { 
-      "name": "Arto Hellas", 
-      "number": "040-123456",
-      "id": "1"
-    },
-    { 
-      "name": "Ada Lovelace", 
-      "number": "39-44-5323523",
+  "persons": [
+    {
+      "name": "Ada Lovelace",
+      "number": "9999999999",
       "id": "2"
     },
-    { 
-      "name": "Dan Abramov", 
+    {
+      "name": "Dan Abramov",
       "number": "12-43-234345",
       "id": "3"
     },
-    { 
-      "name": "Mary Poppendieck", 
+    {
+      "name": "Mary Poppendieck",
       "number": "39-23-6423122",
       "id": "4"
+    },
+    {
+      "name": "Marco Aurelio",
+      "number": "111-222-33333",
+      "id": "AuXGAiiHXaY"
+    },
+    {
+      "name": "karo",
+      "number": "1111111111111",
+      "id": "cFQC4edprrc"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
